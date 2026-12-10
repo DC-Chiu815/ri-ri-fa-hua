@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>日日法華</title>
+    <script id="hatch-space-target">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const root = document.documentElement;
+        const target = params.get("hatch_target");
+        if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+        const widget = params.get("hatch_view") === "widget";
+        root.dataset.hatchView = widget ? "widget" : "app";
+        if (widget) {
+          root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+          root.dataset.hatchInstance = params.get("hatch_instance") || "";
+          const sizes = ["small", "medium", "large", "watch", "watch_round"];
+          root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+          const style = document.createElement("style");
+          style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+          document.head.prepend(style);
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9efe9;
+        --bg-deep: #dfe8de;
+        --card: #fcfbf7;
+        --card-soft: #f0f4ee;
+        --ink: #1e2b25;
+        --muted: #5d6f64;
+        --faint: #8a9a8e;
+        --pine: #175143;
+        --pine-soft: #dce9df;
+        --vermilion: #b23a2c;
+        --lotus: #c4747f;
+        --line: #cfdacf;
+        --shadow: 0 24px 60px rgba(23, 56, 44, 0.16), 0 4px 14px rgba(23, 56, 44, 0.08);
+        --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+        --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1713;
+          --bg-deep: #0b120e;
+          --card: #18221c;
+          --card-soft: #1e2a22;
+          --ink: #e9efe8;
+          --muted: #a9b8ac;
+          --faint: #7e8f82;
+          --pine: #7fc4a8;
+          --pine-soft: #22362b;
+          --vermilion: #e0785f;
+          --lotus: #d99aa3;
+          --line: #2c3d33;
+          --shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--ink);
+        background:
+          radial-gradient(1100px 520px at 85% -10%, var(--bg-deep), transparent 65%),
+          radial-gradient(900px 600px at -15% 30%, var(--bg-deep), transparent 60%),
+          var(--bg);
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, input:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; }
+
+      /* ---------- date navigation ---------- */
+      .datenav {
+        display: flex; align-items: center; justify-content: center;
+        gap: 10px; flex-wrap: wrap; margin-bottom: 22px;
+      }
+      .navbtn {
+        min-height: 44px; padding: 0 16px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--card);
+        font-size: 15px; font-weight: 500; color: var(--ink);
+        display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s, background .15s;
+      }
+      .navbtn:hover { border-color: var(--pine); }
+      .navbtn .chev { font-size: 18px; line-height: 1; color: var(--pine); }
+      .navbtn.today { background: var(--pine); border-color: var(--pine); color: #f4f8f3; }
+      @media (prefers-color-scheme: dark) { .navbtn.today { color: #0f1a14; } }
+      .datepick {
+        min-height: 44px; padding: 0 14px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--card);
+        font-size: 15px;
+      }
+
+      /* ---------- the card ---------- */
+      .stage { display: flex; flex-direction: column; align-items: center; }
+      .card {
+        position: relative; width: min(620px, 100%);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: clamp(26px, 6vw, 48px) clamp(24px, 7vw, 56px) clamp(24px, 5vw, 40px);
+        overflow: hidden;
+      }
+      .card::before {
+        content: ""; position: absolute; inset: 10px;
+        border: 1px solid var(--line); border-radius: 15px;
+        pointer-events: none; opacity: .75;
+      }
+      .card .watermark {
+        position: absolute; left: 50%; top: 46%;
+        width: min(430px, 88%); transform: translate(-50%, -50%);
+        color: var(--pine); opacity: .055; pointer-events: none;
+      }
+      .card-inner { position: relative; }
+      .card-top {
+        display: flex; justify-content: space-between; align-items: baseline;
+        gap: 12px; flex-wrap: wrap;
+      }
+      .brand {
+        font-family: var(--serif); font-weight: 900; font-size: 17px;
+        letter-spacing: .42em; color: var(--pine);
+      }
+      .card-date { font-size: 14px; color: var(--muted); letter-spacing: .06em; }
+      .card-rule { height: 1px; background: var(--line); margin: 18px 0 26px; position: relative; }
+      .card-rule::after {
+        content: ""; position: absolute; left: 0; top: -1px;
+        width: 56px; height: 3px; background: var(--vermilion); border-radius: 2px;
+      }
+      .chapter-row { display: flex; align-items: center; gap: 8px 12px; margin-bottom: 18px; flex-wrap: wrap; }
+      .chapter {
+        font-size: 13.5px; font-weight: 700; letter-spacing: .18em;
+        color: var(--pine); background: var(--pine-soft);
+        padding: 6px 14px 6px 16px; border-radius: 999px; white-space: nowrap;
+      }
+      .entry-no { font-size: 13px; color: var(--faint); letter-spacing: .1em; }
+      .verse {
+        font-family: var(--serif); font-weight: 700;
+        font-size: clamp(26px, 6.4vw, 37px);
+        line-height: 1.85; letter-spacing: .04em;
+        margin: 6px 0 8px; text-wrap: balance;
+      }
+      .lotus-divider { display: flex; justify-content: center; margin: 22px 0 6px; color: var(--lotus); }
+      .section { margin-top: 20px; }
+      .section h2 {
+        margin: 0 0 8px; font-size: 13px; font-weight: 700;
+        letter-spacing: .34em; color: var(--vermilion);
+      }
+      .section p {
+        margin: 0; font-family: var(--serif); font-size: 17.5px;
+        line-height: 1.95; letter-spacing: .02em;
+      }
+      .practice {
+        background: var(--card-soft); border-radius: 14px;
+        padding: 18px 20px 16px; margin-top: 24px;
+      }
+      .practice h2 { color: var(--pine); }
+      .card-foot {
+        display: flex; justify-content: space-between; align-items: flex-end;
+        margin-top: 30px; gap: 12px;
+      }
+      .source { font-size: 12.5px; color: var(--faint); letter-spacing: .12em; }
+      .seal {
+        flex: none; width: 44px; height: 44px; border-radius: 8px;
+        background: var(--vermilion); color: #fdf6ee;
+        font-family: var(--serif); font-weight: 900; font-size: 15px;
+        display: grid; place-items: center; line-height: 1.15;
+        writing-mode: vertical-rl; letter-spacing: .18em; padding: 4px 0;
+        transform: rotate(-2deg);
+      }
+
+      /* ---------- actions ---------- */
+      .actions {
+        display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+        margin-top: 26px; width: min(620px, 100%);
+      }
+      .action {
+        flex: 1 1 200px; min-height: 52px; border-radius: 14px;
+        font-size: 16px; font-weight: 700; letter-spacing: .08em;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        transition: transform .12s, filter .15s;
+      }
+      .action:active { transform: scale(.985); }
+      .action svg { width: 19px; height: 19px; flex: none; }
+      .action.primary { background: var(--pine); border: 1px solid var(--pine); color: #f4f8f3; }
+      .action.primary:hover { filter: brightness(1.08); }
+      @media (prefers-color-scheme: dark) { .action.primary { color: #0f1a14; } }
+      .action.ghost { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+      .action.ghost:hover { border-color: var(--pine); }
+      .action.line {
+        flex: 1 1 100%; min-height: 56px; font-size: 17px;
+        background: #047c36; border: 1px solid #047c36; color: #ffffff;
+      }
+      .action.line:hover { filter: brightness(1.1); }
+      .action[disabled] { opacity: .55; cursor: wait; }
+      .share-hint {
+        margin: 12px 0 0; text-align: center;
+        color: var(--muted); font-size: 13.5px; line-height: 1.7;
+      }
+
+      /* ---------- next seven days ---------- */
+      .week { max-width: 920px; margin: 52px auto 0; }
+      .week h2 {
+        font-family: var(--serif); font-size: 19px; font-weight: 700;
+        letter-spacing: .22em; margin: 0 0 4px; text-align: center;
+      }
+      .week .sub { text-align: center; color: var(--muted); font-size: 13.5px; margin: 0 0 20px; }
+      .week-grid {
+        display: grid; gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      }
+      .day {
+        text-align: left; background: var(--card); border: 1px solid var(--line);
+        border-radius: 14px; padding: 14px 14px 12px; min-height: 44px;
+        display: flex; flex-direction: column; gap: 5px;
+        transition: border-color .15s, transform .12s;
+      }
+      .day:hover { border-color: var(--pine); }
+      .day:active { transform: scale(.98); }
+      .day .d-date { font-size: 13px; font-weight: 700; color: var(--pine); letter-spacing: .05em; }
+      .day .d-chapter { font-size: 12px; color: var(--faint); letter-spacing: .1em; }
+      .day .d-verse {
+        font-family: var(--serif); font-size: 14.5px; line-height: 1.7;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .day.is-selected { border-color: var(--vermilion); box-shadow: inset 0 0 0 1px var(--vermilion); }
+
+      .note {
+        max-width: 680px; margin: 46px auto 0; text-align: center;
+        color: var(--muted); font-size: 13.5px; line-height: 1.9;
+      }
+      .note strong { color: var(--ink); }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+        background: var(--ink); color: var(--bg); font-size: 14.5px; font-weight: 500;
+        padding: 12px 22px; border-radius: 999px; z-index: 20;
+        transition: opacity .25s, transform .25s; white-space: nowrap;
+        max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+
+      /* ---------- widget ---------- */
+      .widget { display: none; }
+      html[data-hatch-view="widget"] .app { display: none; }
+      html[data-hatch-view="widget"] body { background: transparent; }
+      html[data-hatch-view="widget"] .widget {
+        display: flex; flex-direction: column; justify-content: center;
+        height: 100dvh; padding: 16px 24px 12px; overflow: hidden;
+      }
+      .w-date { font-size: 12px; letter-spacing: .14em; color: var(--muted); margin-bottom: 6px; }
+      .w-verse {
+        font-family: var(--serif); font-weight: 700; font-size: 19px; line-height: 1.65;
+        display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .w-chapter { font-size: 12px; letter-spacing: .16em; color: var(--pine); margin-top: 8px; font-weight: 700; }
+      .w-plain {
+        display: none; font-size: 14px; line-height: 1.75; color: var(--muted); margin-top: 12px;
+      }
+      html[data-hatch-size="small"] .w-date { white-space: nowrap; letter-spacing: .04em; font-size: 11.5px; }
+      html[data-hatch-size="small"] .w-verse { font-size: 16px; line-height: 1.5; -webkit-line-clamp: 3; }
+      html[data-hatch-size="small"] .w-chapter {
+        font-size: 11.5px; line-height: 1.45; margin-top: 6px; letter-spacing: .06em;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      html[data-hatch-size="large"] .w-verse { font-size: 24px; -webkit-line-clamp: 5; }
+      html[data-hatch-size="large"] .w-plain { display: block; }
+      html[data-hatch-size="watch"] .w-verse,
+      html[data-hatch-size="watch_round"] .w-verse { font-size: 16px; -webkit-line-clamp: 5; }
+      html[data-hatch-size="watch_round"] .widget { padding: 28px 30px; text-align: center; align-items: center; }
+    </style>
+  </head>
+  <body>
+    <!-- widget view: today's verse at a glance -->
+    <section class="widget" aria-label="今日法華">
+      <div class="w-date" id="wDate"></div>
+      <div class="w-verse" id="wVerse"></div>
+      <div class="w-chapter" id="wChapter"></div>
+      <div class="w-plain" id="wPlain"></div>
+    </section>
+
+    <main class="app wrap">
+      <nav class="datenav" aria-label="日期切換">
+        <button class="navbtn" id="prevBtn" type="button"><span class="chev">‹</span>前一天</button>
+        <input class="datepick" id="dateInput" type="date" aria-label="選擇日期" />
+        <button class="navbtn today" id="todayBtn" type="button">回到今天</button>
+        <button class="navbtn" id="nextBtn" type="button">後一天<span class="chev">›</span></button>
+      </nav>
+
+      <div class="stage">
+        <article class="card" id="card" aria-live="polite">
+          <svg class="watermark" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M100 108 C82 84 80 52 100 22 C120 52 118 84 100 108Z"/>
+            <path d="M100 108 C70 96 48 72 44 38 C74 46 94 72 100 108Z"/>
+            <path d="M100 108 C130 96 152 72 156 38 C126 46 106 72 100 108Z"/>
+            <path d="M100 110 C62 108 30 94 14 66 C48 62 82 80 100 110Z"/>
+            <path d="M100 110 C138 108 170 94 186 66 C152 62 118 80 100 110Z"/>
+          </svg>
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="brand">日日法華</div>
+              <div class="card-date" id="cardDate"></div>
+            </div>
+            <div class="card-rule"></div>
+            <div class="chapter-row">
+              <span class="chapter" id="chapter"></span>
+              <span class="entry-no" id="entryNo"></span>
+            </div>
+            <p class="verse" id="verse"></p>
+            <div class="lotus-divider" aria-hidden="true">
+              <svg width="72" height="30" viewBox="0 0 72 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M36 26 C30 18 29 9 36 2 C43 9 42 18 36 26Z"/>
+                <path d="M36 26 C26 23 18 16 16 6 C26 8 33 15 36 26Z"/>
+                <path d="M36 26 C46 23 54 16 56 6 C46 8 39 15 36 26Z"/>
+                <path d="M8 28 C20 24 52 24 64 28" stroke-width="1.2" opacity=".6"/>
+              </svg>
+            </div>
+            <section class="section">
+              <h2>白話釋義</h2>
+              <p id="plain"></p>
+            </section>
+            <section class="section practice">
+              <h2>今日覺察</h2>
+              <p id="practice"></p>
+            </section>
+            <div class="card-foot">
+              <div class="source">《妙法蓮華經》</div>
+              <div class="seal" aria-hidden="true">法華</div>
+            </div>
+          </div>
+        </article>
+
+        <div class="actions">
+          <button class="action line" id="lineShareBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/><circle cx="8" cy="11.5" r=".6" fill="currentColor"/><circle cx="12" cy="11.5" r=".6" fill="currentColor"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/></svg>
+            分享到 LINE 群組
+          </button>
+          <button class="action ghost" id="downloadBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+            下載圖卡
+          </button>
+          <button class="action ghost" id="copyBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            複製文字
+          </button>
+        </div>
+        <p class="share-hint">不需要自己的網址或網站空間。點「分享到 LINE 群組」後選擇群組或好友，即可送出這一天的經文卡。</p>
+      </div>
+
+      <section class="week" aria-label="七日經文">
+        <h2>七日經文</h2>
+        <p class="sub">從這一天起的七天，點選任一天查看</p>
+        <div class="week-grid" id="weekGrid"></div>
+      </section>
+
+      <p class="note">
+        目前是<strong>示範內容</strong>：依《法華經》品序選了 31 則經文，配上白話釋義與每日覺察，依日期輪替出現。
+        之後換上你自己的 365 則，就能一年每天一則、不重複。
+      </p>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+
+
+      /* 示範內容：31 則，依《法華經》品序選錄 */
+      var ENTRIES = [
+        { chapter: "序品第一", verse: "我見燈明佛，本光瑞如此，以是知今佛，欲說法華經。",
+          plain: "文殊菩薩說：我曾見過日月燈明佛放出這樣的光明，今天佛陀又現同樣的瑞相，想必是要宣說《法華經》了。",
+          practice: "留意今天出現的一個「徵兆」——一句話、一個畫面——它可能正提醒你什麼。" },
+        { chapter: "方便品第二", verse: "諸佛世尊，唯以一大事因緣故，出現於世。",
+          plain: "一切佛陀來到世間，只為了一件大事：幫助眾生開啟佛的智慧。",
+          practice: "今天做一件事之前，先問自己：這件事真正重要的目的是什麼？" },
+        { chapter: "方便品第二", verse: "欲令眾生開佛知見，使得清淨故，出現於世。",
+          plain: "佛陀出現於世，是為了讓眾生打開佛的知見，看清自己與世界的真相，得到清淨。",
+          practice: "遇到不順時，試著換一個角度看同一件事，心會不一樣。" },
+        { chapter: "方便品第二", verse: "十方佛土中，唯有一乘法，無二亦無三，除佛方便說。",
+          plain: "十方世界裡，真正只有一條成佛的道路；所說的二乘、三乘，都是佛陀善巧方便的引導。",
+          practice: "不必羨慕別人的路。認清自己的方向，穩穩走下去。" },
+        { chapter: "方便品第二", verse: "是法不可示，言辭相寂滅，諸餘眾生類，無有能得解，除諸菩薩眾，信力堅固者。",
+          plain: "這甚深的法難以用言語表達，言語到了這裡便寂靜下來；唯有信心堅固的菩薩能夠領解。",
+          practice: "有些體會說不出口也沒關係，先安靜地把它放在心裡。" },
+        { chapter: "譬喻品第三", verse: "三界無安，猶如火宅，眾苦充滿，甚可怖畏。",
+          plain: "充滿欲望與煩惱的世界，就像一棟著火的房子，到處是苦，令人畏懼。",
+          practice: "找出今天最讓你心煩的一件事，先離開「火源」，讓心涼下來再處理。" },
+        { chapter: "譬喻品第三", verse: "今此三界，皆是我有，其中眾生，悉是吾子。",
+          plain: "佛陀說：這三界都是我的家園，其中的眾生，全都是我的孩子。",
+          practice: "對一位平常容易忽略的人，多一點耐心與善意。" },
+        { chapter: "譬喻品第三", verse: "舍利弗當知，我本立誓願，欲令一切眾，如我等無異。",
+          plain: "佛陀說：我本來的誓願，就是希望一切眾生都能和我一樣，圓滿覺悟。",
+          practice: "提醒自己：你本來就具備覺悟的可能，不必小看自己。" },
+        { chapter: "信解品第四", verse: "我等今者，真實聲聞，以佛道聲，令一切聞。",
+          plain: "弟子們領悟後說：我們如今是真正的聲聞，要以佛道的聲音，讓一切眾生都聽聞。",
+          practice: "把今天學到的一個好道理，分享給一位需要的人。" },
+        { chapter: "藥草喻品第五", verse: "譬如大雲，起於世間，遍覆一切，慧雲含潤，電光晃曜，雷聲遠震，令眾悅豫。",
+          plain: "佛的教法像一片大雲升起，覆蓋一切；智慧之雲含著潤澤，帶來光明與喜悅。",
+          practice: "分享一點你有的——時間、知識或一句鼓勵，不挑對象。" },
+        { chapter: "藥草喻品第五", verse: "其雨普等，四方俱下，流澍無量，率土充洽。",
+          plain: "雨水平等地落下，滋潤每一寸土地；每株草木依自己的根性吸收，各自成長。",
+          practice: "不和別人比較進度，依自己的步調，吸收今天能吸收的。" },
+        { chapter: "五百弟子受記品第八", verse: "以無價寶珠，繫其衣裏，與之而去。",
+          plain: "親友把無價寶珠繫在醉臥者的衣裡便離去；我們衣裡本有佛性的寶珠，卻常常不自知。",
+          practice: "想一想：你身上有什麼一直被忽略的珍貴特質？" },
+        { chapter: "法師品第十", verse: "若人散亂心，入於塔廟中，一稱南無佛，皆已成佛道。",
+          plain: "即使心很散亂，走進塔廟輕輕稱念一聲「南無佛」，也已種下成佛的因。",
+          practice: "心亂的時候，先深呼吸，輕聲念一句讓自己安定的話。" },
+        { chapter: "法師品第十", verse: "如來室者，一切眾生中大慈悲心是；如來衣者，柔和忍辱心是；如來座者，一切法空是。",
+          plain: "以大慈悲心為室、柔和忍辱心為衣、一切法空的智慧為座，這是弘揚此經者的安住處。",
+          practice: "今天說話之前，先穿上「柔和」這件衣服。" },
+        { chapter: "見寶塔品第十一", verse: "善哉！善哉！釋迦牟尼世尊，能以平等大慧，教菩薩法，佛所護念，妙法華經，為大眾說。",
+          plain: "多寶佛在寶塔中讚歎：太好了！釋迦牟尼佛以平等的大智慧，為大眾宣說這部《妙法華經》。",
+          practice: "真心讚歎一位做得好的人，一句「善哉」能給人很大的力量。" },
+        { chapter: "提婆達多品第十二", verse: "我獻寶珠，佛即受之。",
+          plain: "八歲的龍女獻上寶珠，佛陀立刻接受——成佛不分年齡、身分與過去。",
+          practice: "不要因為年紀、身分或過去，否定自己或別人的可能。" },
+        { chapter: "勸持品第十三", verse: "我等不愛身命，但惜無上道。",
+          plain: "菩薩們發願：我們不貪愛自己的身命，只珍惜這無上的佛道。",
+          practice: "選一件你認同卻一直拖延的事，今天踏出第一步。" },
+        { chapter: "安樂行品第十四", verse: "於一切眾生，起大悲想，於諸如來，起慈父想。",
+          plain: "對一切眾生生起大悲心，對諸佛生起如慈父般的敬愛，這是菩薩的安樂行。",
+          practice: "把今天遇到的每個人，都當作值得被好好對待的人。" },
+        { chapter: "從地涌出品第十五", verse: "世尊安樂，少病少惱，教化眾生，得無疲倦？",
+          plain: "從大地湧出的菩薩們，先向佛陀問候：世尊安好嗎？少病少惱嗎？教化眾生不疲倦嗎？",
+          practice: "主動關心一位師長或朋友，簡單問一句：你最近好嗎？" },
+        { chapter: "如來壽量品第十六", verse: "我成佛已來，甚大久遠，壽命無量阿僧祇劫，常住不滅。",
+          plain: "佛陀說：我成佛以來已經非常久遠，壽命無量，常住不滅。",
+          practice: "覺得孤單的時候，記得有一份長久的守護一直陪著你。" },
+        { chapter: "如來壽量品第十六", verse: "我常在此，娑婆世界，說法教化。",
+          plain: "佛陀始終在這個娑婆世界說法教化，從未真正離開我們。",
+          practice: "留意今天生活裡，一個讓你學到東西的小事件。" },
+        { chapter: "如來壽量品第十六", verse: "每自作是念，以何令眾生，得入無上道，速成就佛身。",
+          plain: "佛陀時時思惟：用什麼方法，才能讓眾生走上無上之道，早日成就佛身呢？",
+          practice: "想一想：我能用什麼方法，幫助身邊的人少一點煩惱？" },
+        { chapter: "常不輕菩薩品第二十", verse: "我深敬汝等，不敢輕慢。所以者何？汝等皆行菩薩道，當得作佛。",
+          plain: "常不輕菩薩對每個人說：我深深敬重你們，不敢輕慢。因為你們都在行菩薩道，將來都會成佛。",
+          practice: "今天對遇到的每一個人，都在心裡說一句：我敬重你。" },
+        { chapter: "如來神力品第二十一", verse: "如來一切所有之法，如來一切自在神力，如來一切秘要之藏，如來一切甚深之事，皆於此經，宣示顯說。",
+          plain: "如來的一切法、一切神力、一切秘要與甚深之事，都在這部經中明白宣說。",
+          practice: "珍惜手邊的經典與善知識，認真讀一段，勝過匆匆翻過十頁。" },
+        { chapter: "囑累品第二十二", verse: "我以無量百千萬億阿僧祇法門，今付囑汝。汝當受持讀誦，廣宣此法，令一切眾生，普得聞知。",
+          plain: "佛陀把無量法門付囑給菩薩：你們要受持讀誦，廣為宣說，讓一切眾生都能聽聞。",
+          practice: "把今天這則經文，傳給一位你覺得會受用的人。" },
+        { chapter: "藥王菩薩本事品第二十三", verse: "一切川流江河諸水之中，海為第一；此法華經，亦復如是，於諸如來所說經中，最為深大。",
+          plain: "一切江河諸水之中，大海最為深廣；《法華經》在諸經之中，也最為深大。",
+          practice: "心量放寬一點，像大海一樣，能容納不同的聲音。" },
+        { chapter: "藥王菩薩本事品第二十三", verse: "此經能救一切眾生者，此經能令一切眾生離諸苦惱，此經能大饒益一切眾生，充滿其願。",
+          plain: "這部經能救護一切眾生，令他們離開苦惱，得到大利益，滿足善願。",
+          practice: "在心裡為一位正在受苦的人，默默送上祝福。" },
+        { chapter: "觀世音菩薩普門品第二十五", verse: "若有無量百千萬億眾生，受諸苦惱，聞是觀世音菩薩，一心稱名，觀世音菩薩即時觀其音聲，皆得解脫。",
+          plain: "無量眾生受苦時，只要一心稱念觀世音菩薩的名號，菩薩即時觀其音聲，使他們得到解脫。",
+          practice: "焦慮的時候，一心稱念觀世音菩薩，讓心先安定下來。" },
+        { chapter: "觀世音菩薩普門品第二十五", verse: "真觀清淨觀，廣大智慧觀，悲觀及慈觀，常願常瞻仰。",
+          plain: "觀世音菩薩的觀照真實清淨、廣大智慧，充滿慈悲；我們常願瞻仰學習。",
+          practice: "看一件事時，試著同時帶著智慧與慈悲，兩者缺一不可。" },
+        { chapter: "觀世音菩薩普門品第二十五", verse: "無垢清淨光，慧日破諸暗，能伏災風火，普明照世間。",
+          plain: "菩薩清淨的光明如智慧的太陽，破除一切黑暗，平息災難，普照世間。",
+          practice: "做一盞小燈：用一句溫暖的話，照亮某個人的一天。" },
+        { chapter: "普賢菩薩勸發品第二十八", verse: "若有人受持讀誦，解其義趣，是人命終，為千佛授手，令不恐怖，不墮惡趣。",
+          plain: "若有人受持讀誦此經、了解它的義趣，命終時有千佛伸手接引，令他不恐怖、不墮惡趣。",
+          practice: "睡前讀一遍今天的經文，讓心帶著安穩入睡。" }
+      ];
+
+      var WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+      function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+      function addDays(d, n) { var x = startOfDay(d); x.setDate(x.getDate() + n); return x; }
+      function entryIndexFor(date) {
+        var ordinal = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+        return ((ordinal % ENTRIES.length) + ENTRIES.length) % ENTRIES.length;
+      }
+      function fmtDate(d) {
+        return d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日 · " + WEEKDAYS[d.getDay()];
+      }
+      function isoDate(d) {
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+      }
+
+      /* 網址帶 ?date=YYYY-MM-DD 時，直接開那一天 */
+      function initialDate() {
+        try {
+          var params = new URLSearchParams(location.search);
+          var raw = params.get("date");
+          var m = raw && /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+          if (m) {
+            var d = new Date(+m[1], +m[2] - 1, +m[3]);
+            if (d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]) return d;
+          }
+        } catch (err) { /* 忽略，改用今天 */ }
+        return startOfDay(new Date());
+      }
+      var selected = initialDate();
+
+      var els = {
+        cardDate: document.getElementById("cardDate"),
+        chapter: document.getElementById("chapter"),
+        entryNo: document.getElementById("entryNo"),
+        verse: document.getElementById("verse"),
+        plain: document.getElementById("plain"),
+        practice: document.getElementById("practice"),
+        dateInput: document.getElementById("dateInput"),
+        weekGrid: document.getElementById("weekGrid"),
+        toast: document.getElementById("toast")
+      };
+
+      function render() {
+        var idx = entryIndexFor(selected);
+        var e = ENTRIES[idx];
+        els.cardDate.textContent = fmtDate(selected);
+        els.chapter.textContent = "《法華經》" + e.chapter;
+        els.entryNo.textContent = "第 " + (idx + 1) + " 則";
+        els.verse.textContent = e.verse;
+        els.plain.textContent = e.plain;
+        els.practice.textContent = e.practice;
+        els.dateInput.value = isoDate(selected);
+        renderWeek();
+      }
+
+      function renderWeek() {
+        els.weekGrid.innerHTML = "";
+        for (var i = 0; i < 7; i++) {
+          (function (offset) {
+            var d = addDays(selected, offset);
+            var e = ENTRIES[entryIndexFor(d)];
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "day" + (offset === 0 ? " is-selected" : "");
+            btn.setAttribute("aria-label", fmtDate(d) + "，" + e.chapter);
+            var label = offset === 0 ? "這一天" : (d.getMonth() + 1) + "/" + d.getDate() + " " + WEEKDAYS[d.getDay()].slice(2);
+            btn.innerHTML =
+              '<span class="d-date"></span><span class="d-chapter"></span><span class="d-verse"></span>';
+            btn.children[0].textContent = label;
+            btn.children[1].textContent = e.chapter;
+            btn.children[2].textContent = e.verse;
+            btn.addEventListener("click", function () {
+              selected = d;
+              render();
+              document.getElementById("card").scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            els.weekGrid.appendChild(btn);
+          })(i);
+        }
+      }
+
+      document.getElementById("prevBtn").addEventListener("click", function () { selected = addDays(selected, -1); render(); });
+      document.getElementById("nextBtn").addEventListener("click", function () { selected = addDays(selected, 1); render(); });
+      document.getElementById("todayBtn").addEventListener("click", function () { selected = startOfDay(new Date()); render(); });
+      els.dateInput.addEventListener("change", function () {
+        if (!els.dateInput.value) return;
+        var parts = els.dateInput.value.split("-");
+        selected = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+        render();
+      });
+
+      var toastTimer = null;
+      function toast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { els.toast.classList.remove("show"); }, 2600);
+      }
+
+      /* ---------- share / copy text ---------- */
+      function shareText() {
+        var e = ENTRIES[entryIndexFor(selected)];
+        return "日日法華 · " + fmtDate(selected) + "\n\n" +
+          e.verse + "\n——《法華經》" + e.chapter + "\n\n" +
+          "白話釋義：" + e.plain + "\n\n今日覺察：" + e.practice;
+      }
+
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        var text = shareText();
+        function done() { toast("已複製今天的經文"); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (err) { toast("複製失敗，請長按文字手動複製"); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+      });
+
+      /* ---------- LINE 分享（不需要自己的網址或空間） ----------
+         手機：把圖卡交給系統分享，選 LINE 群組或好友送出。
+         電腦或不支援圖卡分享時：用 LINE 文字分享，一樣能選群組。 */
+      function shareViaLineText() {
+        var url = "https://line.me/R/msg/text/?" + encodeURIComponent(shareText());
+        var win = window.open(url, "_blank", "noopener");
+        if (!win) toast("請允許開啟 LINE，或先複製文字再貼到群組");
+      }
+
+      function canvasToPngFile(canvas, name) {
+        var dataUrl = canvas.toDataURL("image/png");
+        var comma = dataUrl.indexOf(",");
+        var binary = atob(dataUrl.slice(comma + 1));
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new File([bytes], name, { type: "image/png" });
+      }
+
+      var lineShareBtn = document.getElementById("lineShareBtn");
+      lineShareBtn.addEventListener("click", function () {
+        var isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        if (!isTouch || !navigator.share || !navigator.canShare || typeof File === "undefined") {
+          shareViaLineText();
+          return;
+        }
+        try {
+          var file = canvasToPngFile(drawCardPNG(), "日日法華-" + isoDate(selected) + ".png");
+          if (!navigator.canShare({ files: [file] })) { shareViaLineText(); return; }
+          lineShareBtn.disabled = true;
+          navigator.share({ files: [file], title: "日日法華" })
+            .then(function () { toast("已分享到 LINE"); })
+            .catch(function (err) {
+              /* 使用者取消就不用提示；其他失敗改用 LINE 文字分享 */
+              if (!err || err.name !== "AbortError") shareViaLineText();
+            })
+            .then(function () { lineShareBtn.disabled = false; });
+        } catch (err) {
+          lineShareBtn.disabled = false;
+          shareViaLineText();
+        }
+      });
+
+      /* ---------- download card as PNG (drawn on canvas, 1080×1350) ---------- */
+      function wrapText(ctx, text, maxWidth) {
+        var lines = [], line = "";
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i];
+          if (line && ctx.measureText(line + ch).width > maxWidth) {
+            if ("，。；：！？、」』）".indexOf(ch) !== -1) { line += ch; lines.push(line); line = ""; continue; }
+            lines.push(line); line = ch;
+          } else { line += ch; }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawLotus(ctx, cx, cy, scale, color, alpha) {
+        ctx.save();
+        ctx.translate(cx, cy); ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+        var petals = [
+          [0, -58, 26, -18, 0, 22], [-46, -40, -14, -6, 0, 22], [46, -40, 14, -6, 0, 22],
+          [-78, -8, -34, 12, 0, 24], [78, -8, 34, 12, 0, 24]
+        ];
+        petals.forEach(function (p) {
+          ctx.beginPath();
+          ctx.moveTo(0, 24);
+          ctx.quadraticCurveTo(p[2] - 26, p[3], p[0], p[1]);
+          ctx.quadraticCurveTo(p[2] + 26, p[3], 0, 24);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawCardPNG() {
+        var W = 1080, H = 1350;
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext("2d");
+        var idx = entryIndexFor(selected);
+        var e = ENTRIES[idx];
+        var SERIF = '"Noto Serif TC","Songti TC","PMingLiU",serif';
+        var SANS = '"Noto Sans TC","PingFang TC",sans-serif';
+        var INK = "#1e2b25", PINE = "#175143", VERM = "#b23a2c", MUTED = "#5d6f64", LINE = "#cfdacf";
+
+        var grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#fdfcf8"); grad.addColorStop(1, "#f2f5ef");
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+        ctx.strokeRect(44, 44, W - 88, H - 88);
+        ctx.strokeRect(58, 58, W - 116, H - 116);
+
+        /* faint lotus watermark behind the verse */
+        drawLotus(ctx, W / 2, 560, 3.4, PINE, 0.05);
+
+        var X = 118, CW = W - X * 2;
+
+        /* header */
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = PINE; ctx.font = "900 34px " + SERIF; ctx.textAlign = "left";
+        ctx.fillText("日 日 法 華", X, 152);
+        ctx.fillStyle = MUTED; ctx.font = "400 27px " + SANS; ctx.textAlign = "right";
+        ctx.fillText(fmtDate(selected), W - X, 152);
+        ctx.strokeStyle = LINE; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(X, 186); ctx.lineTo(W - X, 186); ctx.stroke();
+        ctx.fillStyle = VERM; ctx.fillRect(X, 184, 72, 5);
+
+        /* measure body blocks, then centre them between header and footer */
+        var verseSize = e.verse.length <= 22 ? 66 : e.verse.length <= 34 ? 60 : e.verse.length <= 48 ? 54 : 49;
+        ctx.font = "700 " + verseSize + "px " + SERIF;
+        var verseLines = wrapText(ctx, e.verse, CW);
+        var verseLH = Math.round(verseSize * 1.62);
+
+        ctx.font = "400 35px " + SERIF;
+        var plainLines = wrapText(ctx, e.plain, CW);
+        var practiceLines = wrapText(ctx, e.practice, CW - 44);
+        var bodyLH = 56;
+
+        var pillH = 54, pillGap = 28, verseGap = 14, dividerH = 62;
+        var labelH = 44, plainGap = 30;
+        var practiceBoxH = 30 + 34 + 14 + practiceLines.length * bodyLH + 14;
+        var totalH = pillH + pillGap + verseLines.length * verseLH + verseGap + dividerH +
+          labelH + plainLines.length * bodyLH + plainGap + practiceBoxH;
+        var y = 232 + Math.max(0, (916 - totalH) / 2);
+
+        /* chapter pill */
+        ctx.textAlign = "left";
+        ctx.font = "700 27px " + SANS;
+        var chapterText = "《法華經》" + e.chapter;
+        var pillW = ctx.measureText(chapterText).width + 52;
+        ctx.fillStyle = "#dce9df";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(X, y, pillW, pillH, 27); else ctx.rect(X, y, pillW, pillH);
+        ctx.fill();
+        ctx.fillStyle = PINE;
+        ctx.fillText(chapterText, X + 26, y + 37);
+        ctx.fillStyle = "#8a9a8e"; ctx.font = "400 25px " + SANS;
+        ctx.fillText("第 " + (idx + 1) + " 則", X + pillW + 22, y + 37);
+        y += pillH + pillGap;
+
+        /* verse */
+        ctx.fillStyle = INK; ctx.font = "700 " + verseSize + "px " + SERIF;
+        verseLines.forEach(function (line, i) { ctx.fillText(line, X, y + verseSize + i * verseLH); });
+        y += verseLines.length * verseLH + verseGap;
+
+        drawLotus(ctx, W / 2, y + 24, 0.8, "#c4747f", 0.95);
+        y += dividerH;
+
+        /* plain meaning */
+        ctx.fillStyle = VERM; ctx.font = "700 26px " + SANS;
+        ctx.fillText("白 話 釋 義", X, y + 26);
+        y += labelH;
+        ctx.fillStyle = INK; ctx.font = "400 35px " + SERIF;
+        plainLines.forEach(function (line, i) { ctx.fillText(line, X, y + 35 + i * bodyLH); });
+        y += plainLines.length * bodyLH + plainGap;
+
+        /* practice box */
+        ctx.fillStyle = "#edf2ec";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(X - 22, y, CW + 44, practiceBoxH, 20);
+        else ctx.rect(X - 22, y, CW + 44, practiceBoxH);
+        ctx.fill();
+        ctx.fillStyle = PINE; ctx.font = "700 26px " + SANS;
+        ctx.fillText("今 日 覺 察", X, y + 56);
+        ctx.fillStyle = INK; ctx.font = "400 35px " + SERIF;
+        practiceLines.forEach(function (line, i) { ctx.fillText(line, X, y + 78 + 35 + i * bodyLH); });
+
+        /* footer */
+        ctx.fillStyle = "#8a9a8e"; ctx.font = "400 25px " + SANS; ctx.textAlign = "left";
+        ctx.fillText("《妙法蓮華經》", X, H - 108);
+        /* seal */
+        ctx.save();
+        ctx.translate(W - X - 34, H - 140); ctx.rotate(-0.035);
+        ctx.fillStyle = VERM;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-34, -34, 68, 68, 10); else ctx.rect(-34, -34, 68, 68);
+        ctx.fill();
+        ctx.fillStyle = "#fdf6ee"; ctx.font = "900 27px " + SERIF; ctx.textAlign = "center";
+        ctx.fillText("法", 0, -4); ctx.fillText("華", 0, 27);
+        ctx.restore();
+
+        return canvas;
+      }
+
+      var downloadBtn = document.getElementById("downloadBtn");
+      downloadBtn.addEventListener("click", function () {
+        downloadBtn.disabled = true;
+        var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+        ready.then(function () {
+          var canvas = drawCardPNG();
+          var name = "日日法華-" + isoDate(selected) + ".png";
+          function finish(url) {
+            var a = document.createElement("a");
+            a.href = url; a.download = name;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            downloadBtn.disabled = false;
+            toast("圖卡已下載");
+          }
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (blob) { finish(URL.createObjectURL(blob)); }
+              else { finish(canvas.toDataURL("image/png")); }
+            }, "image/png");
+          } else { finish(canvas.toDataURL("image/png")); }
+        }).catch(function () {
+          downloadBtn.disabled = false;
+          toast("下載失敗，請再試一次");
+        });
+      });
+
+      /* ---------- widget: today ---------- */
+      (function () {
+        var today = startOfDay(new Date());
+        var e = ENTRIES[entryIndexFor(today)];
+        var size = document.documentElement.dataset.hatchSize;
+        document.getElementById("wDate").textContent =
+          (size === "small" || size === "watch" || size === "watch_round")
+            ? (today.getMonth() + 1) + "月" + today.getDate() + "日 · " + WEEKDAYS[today.getDay()]
+            : "日日法華 · " + fmtDate(today);
+        document.getElementById("wVerse").textContent =
+          (size === "small" && e.verse.length > 21) ? e.verse.slice(0, 20) + "…" : e.verse;
+        document.getElementById("wChapter").textContent = "《法華經》" + e.chapter;
+        document.getElementById("wPlain").textContent = e.plain;
+      })();
+
+      render();
+    </script>
+  </body>
+</html>
